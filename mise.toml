@@ -1,3 +1,12 @@
+[settings]
+lockfile = true
+
 [tools]
-kiota = "latest"
+node = "24"
+pnpm = "12.0.0"
 lefthook = "latest"
+pinact = "latest"
+jactionlint = "latest"
+zizmor = "latest"
+entire = "latest"
+1password = "latest"

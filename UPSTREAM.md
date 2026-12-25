@@ -1,13 +1,12 @@
 # Upstream relationship
 
 - **Upstream:** https://github.com/chrisdoc/hevy-mcp
-- **Divergence (as of 2026-07-24):** +4 ahead / -484 behind upstream default branch
+- **Synced:** 2026-12-25 with upstream e596f7ff. Fork delta: this file, and release.yml and deploy-worker.yml removed (this fork publishes and deploys nothing).
 - **Fork type:** Contribution/maintenance fork
-- **Sync cadence:** Manual; heavily behind upstream, sync opportunistically.
 
 ## StartupBros-specific delta
 
-Local-dev/debug base for the live Hevy MCP server wired into will-os. Carries axios error-response extraction and a fix dropping broken routine payload fields.
+Local-dev/debug base for the live Hevy MCP server wired into will-os.
 
 ## Why this file exists
 

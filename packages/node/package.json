@@ -1,0 +1,65 @@
+{
+	"name": "hevy-mcp",
+	"version": "6.2.7",
+	"private": false,
+	"description": "A Model Context Protocol (MCP) server implementation that interfaces with the Hevy fitness tracking app and its API.",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/chrisdoc/hevy-mcp"
+	},
+	"bin": {
+		"hevy-mcp": "dist/cli.mjs"
+	},
+	"files": [
+		"dist",
+		"README.md",
+		"server.json"
+	],
+	"type": "module",
+	"main": "dist/index.mjs",
+	"types": "dist/index.d.mts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.mts",
+			"import": "./dist/index.mjs"
+		}
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"scripts": {
+		"build": "tsdown -c tsdown.config.ts",
+		"prepack": "node ../../scripts/server-manifest.mjs check && pnpm run build",
+		"check:types": "tsc --noEmit -p tsconfig.json",
+		"build:standalone": "cross-env HEVY_MCP_BUILD_MODE=standalone tsdown -c tsdown.config.ts"
+	},
+	"dependencies": {
+		"@effect/opentelemetry": "4.2.1",
+		"@modelcontextprotocol/node": "2.1.2",
+		"@modelcontextprotocol/server": "2.4.0",
+		"@opentelemetry/api": "1.10.0",
+		"@opentelemetry/context-async-hooks": "^3.1.2",
+		"@opentelemetry/exporter-metrics-otlp-http": "^0.302.0",
+		"@opentelemetry/exporter-trace-otlp-http": "^0.302.0",
+		"@opentelemetry/resources": "^3.1.2",
+		"@opentelemetry/sdk-metrics": "^3.1.2",
+		"@opentelemetry/sdk-trace": "^3.1.2",
+		"@sentry/node": "^11.23.0",
+		"effect": "^4.2.1",
+		"semver": "^7.8.6",
+		"zod": "^4.6.7"
+	},
+	"devDependencies": {
+		"@hevy-mcp/core": "workspace:*",
+		"@hevy-mcp/hevy-client": "workspace:*",
+		"@sentry/core": "^11.23.0",
+		"@types/node": "^26.6.11",
+		"cross-env": "^10.1.0",
+		"tsdown": "0.23.8",
+		"typescript": "^7.0.2"
+	},
+	"engines": {
+		"node": ">=20.0.0"
+	},
+	"mcpName": "io.github.chrisdoc/hevy-mcp"
+}

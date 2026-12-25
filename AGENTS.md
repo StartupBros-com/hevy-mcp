@@ -1,314 +1,190 @@
-# Agent Instructions for hevy-mcp
+# Working in hevy-mcp
 
-**ALWAYS follow these instructions first and only fallback to search or additional context if the information here is incomplete or found to be in error.**
+Use this file for agent decisions and project invariants. Read the relevant
+source below for implementation details; do not copy changing tool versions,
+command inventories, or release cascades into this file.
 
-## Project Overview
-- **hevy-mcp** is a Model Context Protocol (MCP) server for the Hevy Fitness API, enabling AI agents to manage workouts, routines, exercise templates, and folders via the Hevy API.
-- The codebase is TypeScript (Node.js v20+), with a clear separation between tool implementations (`src/tools/`), generated API clients (`src/generated/`), and utility logic (`src/utils/`).
-- API client code is generated from the OpenAPI spec using [Kubb](https://kubb.dev/). **Do not manually edit generated files.**
-- **Type Safety:** The project uses Zod schema inference for type-safe tool parameters, eliminating manual type assertions and ensuring compile-time type safety.
+## Start with the task
 
-## Working Effectively
+1. Inspect `git status --short --branch` and `git worktree list`. Preserve
+   unrelated changes and other checkouts.
+2. For an existing branch or PR, continue there. For new implementation work,
+   fetch the intended base (normally `origin/main`) and create a feature branch
+   in an isolated worktree. Read-only work needs no branch or dependency install.
+3. Read the applicable sources, then inspect the exact code involved. Install
+   tools/dependencies only when execution requires them.
+4. Complete authorized work through validation and a reviewable result. Carry
+   forward the user's corrections and existing authorization. Ask only for
+   missing information that blocks progress or an action outside that scope.
 
-### Bootstrap and Build Repository
-Run these commands in order to set up a working development environment (Corepack is bundled with Node.js v20+, so run `corepack use pnpm@10.22.0` once per machine if pnpm isn't available):
+Never reset, discard, or overwrite user changes. If a conflict risks those
+changes, stop and explain it. Never commit/push to `main` or force-push without
+explicit authorization. Use Conventional Commits and keep Git hooks enabled;
+investigate hook failures rather than bypassing them.
 
-1. **Install dependencies:**
-   ```bash
-   pnpm install
-   ```
-   - Takes approximately 30 seconds. NEVER CANCEL - set timeout to 60+ seconds.
+## Sources to consult
 
-2. **Build the project:**
-   ```bash
-   pnpm run build
-   ```
-   - Takes approximately 3-5 seconds. TypeScript compilation via tsdown.
-   - Always build before running the server or testing changes.
+[docs/index.md](./docs/index.md) maps tasks to guides and implementation entry
+points, and distinguishes current guidance from historical reports. Use it to
+find the relevant owner; verify changing facts in the linked source rather than
+copying inventories into instructions. `CLAUDE.md` is a symlink to this file.
 
-3. **Run linting/formatting:**
-   ```bash
-   pnpm run check
-   ```
-   - Takes less than 1 second.
-   - **EXPECTED WARNING:** Biome schema version mismatch warning is normal and can be ignored.
+| Task                                                      | Source of truth                                                                                                                 |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Setup, Node policy, required checks, release policy       | [CONTRIBUTING.md](./CONTRIBUTING.md)                                                                                            |
+| Commands and pinned development tools                     | [package.json](./package.json), [mise.toml](./mise.toml)                                                                        |
+| Workspace ownership, allowed imports, release propagation | [repository/topology.json](./repository/topology.json)                                                                          |
+| Test selection                                            | [docs/test-lanes.md](./docs/test-lanes.md), [repository/validation-lanes.json](./repository/validation-lanes.json)              |
+| Node transports and lifecycle                             | [packages/node/README.md](./packages/node/README.md)                                                                            |
+| Worker deployment, origins, authentication, OAuth         | Cloudflare Worker section of [CONTRIBUTING.md](./CONTRIBUTING.md)                                                               |
+| Telemetry and collector integration                       | [docs/observability.md](./docs/observability.md), [Worker version attribution](./docs/cloudflare-worker-version-attribution.md) |
+| Generated API client                                      | Generated API client section of [CONTRIBUTING.md](./CONTRIBUTING.md)                                                            |
 
-### Testing Commands
+Use mise's pinned Node, pnpm, and other tools for development commands:
+`mise exec -- pnpm ...`, `mise exec -- node ...`, or `mise exec -- npx ...`.
+Follow contributor setup and enable Lefthook in the working clone. Report
+unavailable tooling; do not silently substitute system versions.
 
-4. **Run unit tests only:**
-   ```bash
-   pnpm vitest run --exclude tests/integration/**
-   ```
-   - Takes approximately 1-2 seconds. NEVER CANCEL.
-   - This is the primary testing command for development.
+Prefer GitHub MCP for GitHub operations. Use an authenticated alternative such
+as `gh` when the connector cannot perform the operation. If Git transport fails,
+API publication may publish the validated commit without bypassing hooks or
+required pre-push checks. Preserve the verified tree and commit where possible,
+and update only the intended feature branch without forcing its ref.
 
-5. **Run integration tests (requires API key):**
-   ```bash
-   pnpm vitest run tests/integration
-   ```
-   - **WILL FAIL** without valid `HEVY_API_KEY` in `.env` file (by design).
-   - Integration tests require real API access and cannot run in sandboxed environments.
+## Discover code efficiently
 
-6. **Run all tests:**
-   ```bash
-   pnpm test
-   ```
-   - Takes approximately 1-2 seconds for unit tests only (without API key).
-   - **WILL FAIL** if `HEVY_API_KEY` is missing due to integration test failure (by design).
+Read exact named files directly. Use focused `rg` searches and batch independent
+reads; expand the search when imports, generated code, or sibling adapters make
+the initial result incomplete. Verify findings against source.
 
-### API Client Generation
+<!-- entire-graph:begin -->
 
-7. **Regenerate API client from OpenAPI spec:**
-   ```bash
-   pnpm run build:client
-   ```
-   - Takes approximately 4-5 seconds. NEVER CANCEL.
-   - **EXPECTED WARNINGS:** OpenAPI validation warnings about missing schemas are normal.
-   - Always run this after updating `openapi-spec.json`.
+Read [.entire/graph-agent.md](./.entire/graph-agent.md) for graph-first discovery
+when the graph is available and useful. Read exact named files directly; fall
+back to targeted text search and focused source reads when graph retrieval is
+unavailable or inconclusive. Verify graph findings against source.
+@.entire/graph-agent.md
+<!-- entire-graph:end -->
 
-8. **Validate OpenAPI spec:**
-   ```bash
-   pnpm run validate:openapi
-   ```
-   - Takes less than 1 second.
-   - Uses IBM OpenAPI Validator with Spectral ruleset (`.spectral.yaml`).
-   - Validates `openapi-spec.json` against OpenAPI 3.0 specification.
-   - **EXPECTED WARNINGS:** Since this is an external API spec from Hevy, some warnings are expected and acceptable.
+Optional graph tooling must not block useful work. Treat missing graph results
+as inconclusive, not proof that code is absent.
 
-### Server Operations
+## Respect workspace boundaries
 
-9. **Development server (with hot reload):**
-   ```bash
-   pnpm run dev
-   ```
-   - **REQUIRES:** Valid `HEVY_API_KEY` in `.env` file or will exit immediately.
-   - Server runs indefinitely until stopped.
+The root is a private orchestrator; runtime code belongs under `packages/*`.
 
-10. **Production server:**
-   ```bash
-   pnpm start
-   ```
-   - **REQUIRES:** Valid `HEVY_API_KEY` in `.env` file or will exit immediately.
-   - Must run `pnpm run build` first.
+| Workspace     | Owns                                                                           |
+| ------------- | ------------------------------------------------------------------------------ |
+| `hevy-client` | Runtime-neutral native-fetch client and generated API types/schemas            |
+| `operations`  | Runtime-neutral reusable Hevy domain operations                                |
+| `core`        | Runtime-neutral MCP tools, prompts, resources, execution, and safe diagnostics |
+| `node`        | Node server, lifecycle, transports, and telemetry                              |
+| `worker`      | Cloudflare bindings, request handling, OAuth, and Worker configuration         |
+| `cli`         | Standalone Node command-line client                                            |
 
-## Commands With Known Environment Limitations
+`operations` depends on `hevy-client`; `core` depends on both. Adapters consume
+these shared packages and do not import one another. Keep Node built-ins and
+Cloudflare bindings out of shared runtime-neutral packages. Use topology-approved
+exports; do not evade boundaries with private paths or duplicate implementations.
 
-### Known Failing Commands
-- **`pnpm run export-specs`**: Fails with network error (`ENOTFOUND api.hevyapp.com`) in sandboxed environments.
-- **`pnpm run inspect`**: MCP inspector tool - may timeout in environments without proper MCP client setup.
+## Apply the existing implementation contracts
 
-Only list commands here that are known to be flaky or unsupported in some
-environments. Other documented commands (including `pnpm run check:types`) are
-expected to succeed locally; treat failures as issues to fix rather than
-environmental flakiness. See `README.md` for the canonical list of commands.
+### Effect and boundary types
 
-`pnpm run check:types` is expected to pass locally before opening a PR; see the
-"Type checking validation" section below.
+Before writing Effect code, read the installed Effect package's `AGENTS.md`
+completely and follow relevant links. Resolve it from the affected workspace.
+If absent, use installed source and version-matched official documentation.
+Follow CONTRIBUTING's Effect control structure and existing Promise facades.
 
-## Environment Setup
+`ToolDefinition.execute` returns an Effect. Preserve typed errors, cancellation,
+deadlines, and the existing execution boundary; do not add separate runners
+inside tool implementations or convert unrelated Promise-based adapter code.
+Infer handler arguments from schemas. Keep untrusted data `unknown` until
+validated; do not bypass schemas with manual casts or `any`.
 
-### Required Environment Variables
-Create a `.env` file in the project root with:
-```env
-HEVY_API_KEY=your_hevy_api_key_here
-```
+### MCP changes
 
-**CRITICAL:** Without this API key:
-- Servers will not start
-- Integration tests will fail (by design)
-- API client functionality cannot be tested
+Tools live in `packages/core/src/tools/`. Follow `ToolDefinition`, including
+`kind`, annotations, `responseContract`, and Effect-returning `execute`.
 
-### Node.js Version
-- **Supported:** Node.js >= 20
-- **Recommended:** Use the exact version pinned in `.nvmrc` (CI uses this exact version)
-- If you use `nvm`, run `nvm use` in the repo root to match `.nvmrc`
-- Use `node --version` to verify current version
+- Define Zod input shapes in the tool or `tools/input-schemas.ts`; derive
+  arguments using `InferToolParams<typeof schema>`.
+- Reuse `protocol/response-contracts.ts` and `protocol/output-schemas.ts`.
+  Read tools require output schemas; preserve declared write-tool schemas.
+- Use `tools/register.ts`, `tools/define-tool.ts`, `ToolRuntime`, the existing
+  error policy, `withErrorHandling`, and safe diagnostics.
+- Add a co-located test. Input/output, registration, or compatibility changes
+  also require a protocol regression through `tools/list` and `tools/call`.
+- Verify advertised canonical inputs, supported legacy inputs, and returned
+  `structuredContent` against the declared schemas. Keep compatibility parsing
+  separate from the advertised schema.
 
-## Validation After Changes
+Preserve names, annotations, response contracts, and error behavior unless the
+task changes them. Reuse the runtime contract matrix and adapter test lanes.
+Measure token cost when descriptions/schemas materially change using
+`mise exec -- pnpm run measure:tokens`.
 
-### Manual Testing Scenarios
-Always perform these validation steps after making changes:
+### Generated client
 
-1. **Build validation:**
-   ```bash
-   pnpm run build
-   ```
-   - Must complete successfully without errors.
+Never hand-edit `packages/hevy-client/src/generated/`. Change the OpenAPI source
+or Kubb configuration and run `mise exec -- pnpm run build:client` against the
+checked-in specification. Review the complete diff and run the contributor
+checks, including `check:openapi` and `check:generated`.
 
-2. **Unit test validation:**
-   ```bash
-   pnpm vitest run --exclude tests/integration/**
-   ```
-   - All unit tests must pass.
+Refresh upstream with `openapi` only for intentional API-contract updates.
+Reproducible upstream corrections belong in `scripts/codegen/openapi-spec.js`.
+Generated API functions and `.kubb` internals remain private.
 
-3. **Code style validation:**
-   ```bash
-   pnpm run check
-   ```
-   - Must complete without errors (warnings about Biome schema are acceptable).
-   - **EXPECTED:** Warnings about `any` usage in `webhooks.ts` are acceptable (API methods not yet available).
+## Protect credentials and runtime behavior
 
-4. **Type checking validation:**
-   ```bash
-   pnpm run check:types
-   ```
-   - Must complete without errors.
-   - Runs the TypeScript compiler in check-only mode (no emitted files), as
-     configured in the `check:types` script in `package.json`.
-   - Note: `pnpm run build` (tsup) may still succeed when this fails.
-   - Treat failures here as issues to fix (even if the build passes).
-   - Run this locally before opening a PR (CI does not currently run this check).
-   - Verifies all type inference is working correctly.
+Use `.env` or process environment for `HEVY_API_KEY` in local/live lanes.
+Never commit real keys or expose them through arguments, URLs, logs, fixtures,
+screenshots, or errors. Keep personal workout data and sensitive API responses
+out of diagnostics and fixtures. Deterministic tests use fake credentials.
 
-5. **MCP tool functionality validation (if API key available):**
-   - Start development server: `pnpm run dev`
-   - Test MCP tool endpoints with a client
-   - Verify tool responses are correctly formatted
+Credentials alone do not authorize live mutations. Use mocks for mutation
+tests; create/update/delete live Hevy records only when explicitly authorized.
+Do not deploy, publish releases, merge release PRs, or change repository settings
+unless the task or an authorized workflow permits it. Prepare and validate the
+concrete change before requesting any required final approval.
 
-### Critical Validation Notes
-- **ALWAYS** run unit tests after any source code changes
-- **ALWAYS** run build validation before committing changes
-- **ALWAYS** use type inference (`InferToolParams`) instead of manual type assertions
-- **DO NOT** attempt to fix TypeScript errors in `src/generated/` - these are auto-generated files
-- **DO NOT** commit `.env` files containing real API keys
-- **DO NOT** use `as any` or `as unknown` type assertions in tool handlers
+Ambiguous create outcomes must not trigger blind retries. Routine updates
+replace content: omitted exercises are not an unchanged partial update.
+Keep stdio stdout reserved for MCP JSON-RPC and use the safe diagnostic path.
+Preserve per-request Worker credential isolation.
 
-## Project Structure and Key Files
+Worker telemetry exports over OTLP to the project's own OpenTelemetry
+Collector. Downstream routing is infrastructure-owned; do not infer a deployed
+storage backend from example documentation. Domain-level Cloudflare tracing
+and Worker tracing have separate configuration. Distinguish available APIs
+from announced features before implementing telemetry changes.
 
-### Source Code Organization
-```
-src/
-├── index.ts           # Main entry point - register tools here
-├── tools/             # MCP tool implementations
-│   ├── workouts.ts    # Workout management tools
-│   ├── routines.ts    # Routine management tools
-│   ├── templates.ts   # Exercise template tools
-│   ├── folders.ts     # Routine folder tools
-│   └── webhooks.ts    # Webhook subscription tools
-├── generated/         # Auto-generated API client (DO NOT EDIT)
-│   ├── client/        # Kubb-generated client code
-│   └── schemas/       # Zod validation schemas
-└── utils/             # Shared helper functions
-    ├── tool-helpers.ts    # Type inference utilities (InferToolParams)
-    ├── error-handler.ts   # Centralized error handling (withErrorHandling)
-    ├── response-formatter.ts # MCP response utilities
-    ├── formatters.ts      # Data formatting helpers
-    ├── hevyClient.ts      # API client factory
-    ├── hevyClientKubb.ts  # Kubb client wrapper
-    ├── config.ts          # Configuration parsing
-    └── httpServer.ts      # HTTP server utilities (deprecated)
-```
+## Validate and finish
 
-### Testing Structure
-```
-tests/
-├── integration/       # Integration tests (require API key)
-└── unit tests are co-located with source files (*.test.ts)
-```
+- Source changes: run the narrow relevant deterministic lane and the unit suite.
+  Use named lanes instead of broad discovery or a parallel test harness.
+- Before opening a PR: run CONTRIBUTING's full required baseline, including
+  boundary checks, and the checks specific to changed paths. After MCP SDK
+  upgrades, inspect `packages/node/src/utils/stdio-observability.ts` and run
+  the stdio lane.
+- Documentation-only changes: check formatting, relative links, and consistency
+  with source. Do not invent runtime tests for prose; required hooks and PR
+  checks still apply.
+- Never focus/disable tests, weaken assertions, or change checks to hide a
+  failure. Keep credential-gated lanes explicit. Distinguish failures, blocked
+  checks, and unrun checks from successful validation.
+- Tests must not invoke Git or mutate repositories, Git configuration, or Git
+  identities. Use pure logic and ordinary filesystem fixtures.
 
-## Development Patterns
+Before every commit, classify the diff using CONTRIBUTING's release policy and
+topology propagation. Stage the required Changeset and run
+`mise exec -- pnpm run check:changeset`. Empty Changesets are allowed only when
+the entire PR is no-release; do not pair one with a release trigger. Worker
+configuration changes require Worker release coverage. Do not merge the
+automated version PR just because implementation is complete.
 
-### Type-Safe Tool Implementation
-
-The project uses **Zod schema inference** for type-safe tool parameters. This eliminates manual type assertions and ensures types match schemas automatically.
-
-#### Pattern: Using Type Inference
-
-**Always** extract Zod schemas and use `InferToolParams` for type safety:
-
-```typescript
-import type { InferToolParams } from "../utils/tool-helpers.js";
-import { withErrorHandling } from "../utils/error-handler.js";
-
-// 1. Define schema as const
-const getRoutinesSchema = {
-  page: z.coerce.number().int().gte(1).default(1),
-  pageSize: z.coerce.number().int().gte(1).lte(10).default(5),
-} as const;
-
-// 2. Infer types from schema
-type GetRoutinesParams = InferToolParams<typeof getRoutinesSchema>;
-
-// 3. Use inferred type in handler
-server.tool(
-  "get-routines",
-  "Description...",
-  getRoutinesSchema,  // Use the schema constant
-  withErrorHandling(async (args: GetRoutinesParams) => {
-    // args is fully typed - no manual assertions needed!
-    const { page, pageSize } = args;
-    // ...
-  }, "get-routines"),
-);
-```
-
-**Key Benefits:**
-- ✅ Single source of truth (Zod schema defines both validation and types)
-- ✅ No manual type assertions (`args as {...}`)
-- ✅ Automatic type updates when schemas change
-- ✅ Full IDE autocomplete and type checking
-
-**DO NOT:**
-- ❌ Use `args as { ... }` type assertions
-- ❌ Define parameter types separately from Zod schemas
-- ❌ Use `Record<string, unknown>` in handler signatures (use inferred types)
-
-### Adding New MCP Tools
-
-1. **Create new tool file** in `src/tools/`
-2. **Define Zod schema** with `as const` assertion
-3. **Infer parameter types** using `InferToolParams<typeof schema>`
-4. **Implement handler** with typed parameters (no manual assertions)
-5. **Wrap with error handling** using `withErrorHandling` from `src/utils/error-handler.ts`
-6. **Format outputs** using helpers in `src/utils/formatters.ts`
-7. **Register tools** in `src/index.ts`
-8. **Add unit tests** co-located with implementation
-
-### Working with Generated Code
-- **NEVER** edit files in `src/generated/` directly
-- Regenerate API client: `pnpm run build:client`
-- If OpenAPI spec changes, update `openapi-spec.json` first
-- Generated types are available in `src/generated/client/types/index.ts`
-
-### Error Handling
-- Use centralized error handling from `src/utils/error-handler.ts`
-- Wrap handlers with `withErrorHandling(fn, "context-name")`
-- Follow existing error response patterns in tool implementations
-- Error responses automatically include `isError: true` flag
-
-## Troubleshooting
-
-### Common Issues
-1. **Server won't start:** Check for `HEVY_API_KEY` in `.env` file
-2. **Integration tests failing:** Expected without valid API key
-3. **TypeScript errors in generated code:** Expected - ignore these
-4. **Build failures:** Run `pnpm run check` to identify formatting/linting issues
-5. **Network errors in export-specs:** Expected in sandboxed environments
-6. **Type errors in tool handlers:** Use `InferToolParams<typeof schema>` instead of manual type assertions
-7. **Linter warnings about `any`:** Expected in `webhooks.ts` where API methods don't exist yet (see TODOs)
-
-### Performance Expectations
-- **Build time:** 3-5 seconds
-- **Unit test time:** 1-2 seconds
-- **Dependency installation:** 30 seconds
-- **API client generation:** 4-5 seconds
-- **Type checking:** < 1 second
-
-## Key Utilities Reference
-
-### Type Inference (`src/utils/tool-helpers.ts`)
-- **`InferToolParams<T>`**: Infers TypeScript types from Zod schema objects
-- **`createTypedToolHandler`**: Optional wrapper for automatic validation (MCP SDK already validates)
-
-### Error Handling (`src/utils/error-handler.ts`)
-- **`withErrorHandling<TParams>(fn, context)`**: Wraps handlers with error handling while preserving parameter types
-- **`createErrorResponse(error, context?)`**: Creates standardized error responses
-
-### Response Formatting (`src/utils/response-formatter.ts`)
-- **`createJsonResponse(data, options?)`**: Creates JSON-formatted MCP responses
-- **`createTextResponse(text)`**: Creates text-formatted MCP responses
-- **`createEmptyResponse(message)`**: Creates empty responses with messages
-
----
-
-**Remember:** Always reference these instructions first before searching for additional information or running exploratory commands.
+Inspect hook formatting changes and exclude unrelated churn. Finish with the
+intended diff, synchronized generated output where applicable, and
+`git status --short --branch`. Report what changed, validation, remaining limits,
+and the review link or local result. Never claim an unrun check or unverified
+live deployment succeeded.

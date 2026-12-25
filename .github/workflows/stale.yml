@@ -3,19 +3,22 @@ name: Close Stale Issues
 on:
   schedule:
     # Run daily at 00:00 UTC
-    - cron: '0 0 * * *'
-  workflow_dispatch:  # Allow manual trigger
+    - cron: "0 0 * * *"
+  workflow_dispatch: # Allow manual trigger
 
 permissions:
   issues: write
   pull-requests: write
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
 jobs:
   stale:
     runs-on: ubuntu-latest
     steps:
       - name: Close stale issues and PRs
-        uses: actions/stale@v10
+        uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
         with:
           # Issues
           stale-issue-message: >-
@@ -26,7 +29,7 @@ jobs:
             This issue has been automatically closed due to inactivity. If you
             believe this issue is still relevant, please feel free to reopen it
             or create a new one.
-          stale-issue-label: 'stale'
+          stale-issue-label: "stale"
           days-before-issue-stale: 60
           days-before-issue-close: 7
 
@@ -39,13 +42,13 @@ jobs:
             This pull request has been automatically closed due to inactivity.
             If you believe this PR is still relevant, please feel free to
             reopen it or update it.
-          stale-pr-label: 'stale'
+          stale-pr-label: "stale"
           days-before-pr-stale: 30
           days-before-pr-close: 7
 
           # Exempt labels
-          exempt-issue-labels: 'pinned,security,enhancement'
-          exempt-pr-labels: 'pinned,security'
+          exempt-issue-labels: "pinned,security,enhancement"
+          exempt-pr-labels: "pinned,security"
 
           # Only process issues/PRs
           operations-per-run: 30

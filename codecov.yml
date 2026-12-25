@@ -5,11 +5,12 @@ coverage:
   status:
     project:
       default:
-        # basic
-        target: auto
-        threshold: 0%
-        base: auto
-    patch: yes
+        target: 80%
+        informational: true
+    patch:
+      default:
+        target: 75%
+        informational: true
 
 ignore:
-  - "src/generated/**/*"  # Ignore all files in the generated directory
+  - "packages/hevy-client/src/generated/**/*" # Ignore generated API output

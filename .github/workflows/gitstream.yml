@@ -20,7 +20,7 @@ on:
         description: the head sha
         required: true
       base_ref:
-        description: the base ref 
+        description: the base ref
         required: true
       installation_id:
         description: the installation id
@@ -31,7 +31,7 @@ on:
       resolver_token:
         description: Optional resolver token for resolver service
         required: false
-        default: ''
+        default: ""
 
 jobs:
   gitStream:
@@ -40,7 +40,7 @@ jobs:
     name: gitStream workflow automation
     steps:
       - name: Evaluate Rules
-        uses: linear-b/gitstream-github-action@v2
+        uses: linear-b/gitstream-github-action@193e597920ef17dcff6a5d3751c1f9008a453582 # 2.0.286
         id: rules-engine
         with:
           full_repository: ${{ github.event.inputs.full_repository }}
