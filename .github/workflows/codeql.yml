@@ -36,6 +36,7 @@ concurrency:
 
 jobs:
   analyze:
+    if: github.repository == 'chrisdoc/hevy-mcp'
     name: Analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
     strategy:

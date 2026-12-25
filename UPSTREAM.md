@@ -1,7 +1,7 @@
 # Upstream relationship
 
 - **Upstream:** https://github.com/chrisdoc/hevy-mcp
-- **Synced:** 2026-12-25 with upstream e596f7ff. Fork delta: this file, and release.yml and deploy-worker.yml removed (this fork publishes and deploys nothing).
+- **Synced:** 2026-12-25 with upstream e596f7ff. Fork delta: this file, and the release, deploy-worker and codeql jobs limited to the upstream repository (this fork publishes and deploys nothing; CodeQL default setup covers it).
 - **Fork type:** Contribution/maintenance fork
 
 ## StartupBros-specific delta
